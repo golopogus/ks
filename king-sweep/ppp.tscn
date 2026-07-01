@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://cmqsqfc6o3fnp"]
+
+[ext_resource type="Texture2D" uid="uid://bdrpta6ouacfs" path="res://pics/mine.png" id="1_4ytjl"]
+
+[node name="ppp" type="Sprite2D"]
+modulate = Color(0.1882353, 0.10980392, 1, 1)
+texture = ExtResource("1_4ytjl")
+offset = Vector2(32, 32)

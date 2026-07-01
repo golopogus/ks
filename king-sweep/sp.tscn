@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://c32suqil7431k"]
+
+[ext_resource type="Texture2D" uid="uid://bdrpta6ouacfs" path="res://pics/mine.png" id="1_04aah"]
+
+[node name="sp" type="Sprite2D"]
+texture = ExtResource("1_04aah")
+offset = Vector2(32, 32)
