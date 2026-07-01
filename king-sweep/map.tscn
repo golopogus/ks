@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://c0nsl7tw3qrg0"]
+[gd_scene load_steps=16 format=3 uid="uid://c0nsl7tw3qrg0"]
 
 [ext_resource type="Script" uid="uid://psi2a65182ir" path="res://map.gd" id="1_c7s6e"]
 [ext_resource type="Texture2D" uid="uid://ibf6xvjvx1mu" path="res://pics/mark.png" id="2_a6rn7"]
@@ -9,8 +9,10 @@
 [ext_resource type="Texture2D" uid="uid://c5q00rtka4s25" path="res://pics/4.png" id="11_4v3wx"]
 [ext_resource type="Texture2D" uid="uid://tums6ph5i4te" path="res://pics/5.png" id="12_y1wlr"]
 [ext_resource type="Texture2D" uid="uid://debjdpqx3py5e" path="res://pics/6.png" id="13_n2jt6"]
+[ext_resource type="Script" uid="uid://frdoanj203wr" path="res://scouts.gd" id="14_2wwcf"]
 [ext_resource type="Texture2D" uid="uid://dvarv2jbrbdxp" path="res://pics/7.png" id="14_h75vw"]
 [ext_resource type="Texture2D" uid="uid://8e60g3r0gpoa" path="res://pics/8.png" id="15_7vxqa"]
+[ext_resource type="PackedScene" uid="uid://p8dvv27q4frn" path="res://scout.tscn" id="15_wbpbn"]
 [ext_resource type="Texture2D" uid="uid://d1idnxajnm42q" path="res://pics/safe.png" id="16_qw8h8"]
 [ext_resource type="Texture2D" uid="uid://bdrpta6ouacfs" path="res://pics/mine.png" id="17_meq34"]
 
@@ -76,3 +78,10 @@ visible = false
 texture = ExtResource("17_meq34")
 
 [node name="chunks" type="Node2D" parent="."]
+
+[node name="scouts" type="Node2D" parent="."]
+script = ExtResource("14_2wwcf")
+
+[node name="scout" parent="scouts" instance=ExtResource("15_wbpbn")]
+
+[node name="knights" type="Node2D" parent="."]

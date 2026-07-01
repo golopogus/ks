@@ -8,7 +8,7 @@ var panning = false
 var stored_mous_pos = Vector2()
 var total_clicked = 0
 var castle_pos
-
+var inventory
 
 
 var used_mark = []
@@ -41,8 +41,9 @@ var tile_dict = {} # pos = [tile.name, 'unknown' (type), value, true (hidden),ma
 var tile_load = preload("res://tile.tscn")
 var chunk_load = preload("res://chunk_loc.tscn")
 var castle_load = preload("res://castle.tscn")
-var enemy_load = preload("res://enemy.tscn")
+var enemy_base_load = preload("res://enemy_base.tscn")
 var path_load = preload("res://sp.tscn")
+var scout_load = preload("res://scout.tscn")
 var mouse_in = true
 var mine_thread
 var texture_dict
@@ -122,9 +123,12 @@ func _unhandled_input(_event: InputEvent) -> void:
 		
 			
 	if Input.is_action_just_pressed("check"):
-		for i in get_children():
-			if i.name == 'enemy':
-				i.check(nearest_tile_pos)
+		#var scout = scout_load.instantiate()
+		#add_child(scout)
+		#scout.global_position = nearest_tile_pos
+		#scout.get_dict(tile_dict)
+		$scouts.global_position = nearest_tile_pos
+		
 	if Input.is_action_just_released("left_click"):
 
 			revealed_tiles = []
@@ -137,15 +141,50 @@ func _unhandled_input(_event: InputEvent) -> void:
 						
 						else:
 							
-							if tile_dict[nearest_tile_pos]['marked'] == false:			
-								clicked(nearest_tile_pos)
-												
-	if Input.is_action_just_pressed("right_click"):
-
-		if tile_dict.has(nearest_tile_pos):
-			if nearest_tile_pos not in used_mark:
-				mark(nearest_tile_pos, nearest_chunk_pos)
+							if tile_dict[nearest_tile_pos]['marked'] == false:	
+								if tile_dict[nearest_tile_pos]['clicked'] == false:
+									var click_neighbors = create_neighbors(nearest_tile_pos,x_length,y_length,'CARDINAL')
+									for i in click_neighbors:
+										if tile_dict[i]['clicked'] == true:
+					
+											var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position) 
+											$scouts.scouts_move_to_tile(path,nearest_tile_pos,'break',0)
+											break
+								else:
+									var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position) 
 	
+									$scouts.scouts_move_to_tile(path,nearest_tile_pos,'move',0)
+									
+									
+										
+								
+								
+								#clicked(nearest_tile_pos) - actually playing the game
+												
+	#if Input.is_action_just_pressed("right_click"):
+#
+		#if tile_dict.has(nearest_tile_pos):
+			#if nearest_tile_pos not in used_mark:
+				#mark(nearest_tile_pos, nearest_chunk_pos)
+	if Input.is_action_just_pressed("right_click"):
+		stored_mous_pos = get_global_mouse_position()
+		stored_pos = nearest_tile_pos
+	
+	if Input.is_action_just_released("right_click"):
+		if gamestart == true:
+			if nearest_tile_pos == stored_pos:
+				if tile_dict.has(nearest_tile_pos):
+					if tile_dict[nearest_tile_pos]['clicked'] == false:
+						var click_neighbors = create_neighbors(nearest_tile_pos,x_length,y_length,'CARDINAL')
+						for i in click_neighbors:
+							if tile_dict[i]['clicked'] == true:
+								var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position)
+								$scouts.scouts_move_to_tile(path,nearest_tile_pos,'mark',nearest_chunk_pos)
+								break
+					#if nearest_tile_pos not in used_mark:
+					
+				
+					
 
 	if Input.is_action_pressed("pan"):
 		
@@ -175,10 +214,10 @@ func _unhandled_input(_event: InputEvent) -> void:
 		castle_pos = castle.position
 	
 	if Input.is_action_just_pressed("e"):
-		var enemy = enemy_load.instantiate()
-		add_child(enemy)
-		enemy.position = nearest_tile_pos #+ Vector2(x_length/2,y_length/2)
-		enemy.run_a_star(tile_dict,castle_pos)
+		var enemy_base = enemy_base_load.instantiate()
+		add_child(enemy_base)
+		enemy_base.global_position = nearest_tile_pos #+ Vector2(x_length/2,y_length/2)
+		enemy_base.get_vars(tile_dict,castle_pos)
 		
 		
 					
@@ -644,6 +683,8 @@ func create_neighbors(pos,x,y,dir):
 			pre_neighbors = [nw,w,sw]
 		'ALL':
 			pre_neighbors = [n,ne,e,se,s,sw,w,nw]
+		'CARDINAL':
+			pre_neighbors = [n,e,s,w]
 	
 	var neighbors = []
 
@@ -785,6 +826,19 @@ func initialize_textures():
 	}
 
 
-
+func initialize_inventory():
+	
+	inventory = {
+		'exp': 0,
+		'gold': 0,
+		'ore': 0,
+		'wood': 0,
+		'soldiers': 0,
+		'miners': 0,
+		'axemen': 0,
+		'scouts': 0
+	}
+	
+	
 
 			

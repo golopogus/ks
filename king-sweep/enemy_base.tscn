@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://duojwjkapn0x7"]
+
+[ext_resource type="Script" uid="uid://bg0sybwxka0fd" path="res://enemy_base.gd" id="1_edvsq"]
+[ext_resource type="Texture2D" uid="uid://b7x3k764adbkt" path="res://pics/enemy.png" id="2_8njqh"]
+
+[node name="enemy_base" type="Node2D"]
+script = ExtResource("1_edvsq")
+
+[node name="sprite" type="Sprite2D" parent="."]
+position = Vector2(32, 32)
+texture = ExtResource("2_8njqh")
+
+[node name="spawner" type="Timer" parent="."]
+wait_time = 1.5
+
+[connection signal="timeout" from="spawner" to="." method="_on_spawner_timeout"]

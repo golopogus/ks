@@ -11,8 +11,13 @@ config_version=5
 [application]
 
 config/name="king_sweep"
+run/main_scene="uid://c0nsl7tw3qrg0"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+path_finding="*res://path_finding.gd"
 
 [display]
 
