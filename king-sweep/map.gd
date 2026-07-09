@@ -9,9 +9,7 @@ var stored_mous_pos = Vector2()
 var total_clicked = 0
 var castle_pos
 var inventory
-
-
-var used_mark = []
+var check_radius = 6
 # final game grid = [40,25] x (25x50)
 const grid_size_options = [[16,16],[4,4],[8,8]]
 var chosen_grid_size = grid_size_options[0]
@@ -48,6 +46,10 @@ var mouse_in = true
 var mine_thread
 var texture_dict
 var selected_mark = []
+var round_points = 0
+var score_multiplier = 1
+var active_mines = []
+var checked_clicked = []
 
 #############################################################################	
 #############################################################################	
@@ -88,7 +90,7 @@ func _ready() -> void:
 #############################################################################	
 #############################################################################
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	
 	if moveable and mouse_in:
 	
@@ -105,6 +107,8 @@ func _process(delta: float) -> void:
 
 		current_chunk = nearest_chunk_pos
 		call_deferred('update_chunk_pos',current_chunk)
+	
+	$CanvasLayer/time.text = "%.2f" % $night_timer.time_left
 
 ############################################################################	
 #############################################################################	
@@ -142,24 +146,24 @@ func _unhandled_input(_event: InputEvent) -> void:
 						else:
 							
 							if tile_dict[nearest_tile_pos]['marked'] == false:	
-								if tile_dict[nearest_tile_pos]['clicked'] == false:
-									var click_neighbors = create_neighbors(nearest_tile_pos,x_length,y_length,'CARDINAL')
-									for i in click_neighbors:
-										if tile_dict[i]['clicked'] == true:
+								#if tile_dict[nearest_tile_pos]['clicked'] == false:
+									#var click_neighbors = create_neighbors(nearest_tile_pos,x_length,y_length,'CARDINAL')
+									#for i in click_neighbors:
+										#if tile_dict[i]['clicked'] == true:
 					
-											var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position) 
-											$scouts.scouts_move_to_tile(path,nearest_tile_pos,'break',0)
-											break
-								else:
-									var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position) 
+											#var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position) 
+											#$scouts.scouts_move_to_tile(path,nearest_tile_pos,'break',0)
+											#break
+								#else:
+									#var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position) 
 	
-									$scouts.scouts_move_to_tile(path,nearest_tile_pos,'move',0)
+									#$scouts.scouts_move_to_tile(path,nearest_tile_pos,'move',0)
 									
 									
 										
 								
 								
-								#clicked(nearest_tile_pos) - actually playing the game
+								clicked(nearest_tile_pos)
 												
 	#if Input.is_action_just_pressed("right_click"):
 #
@@ -171,17 +175,19 @@ func _unhandled_input(_event: InputEvent) -> void:
 		stored_pos = nearest_tile_pos
 	
 	if Input.is_action_just_released("right_click"):
-		if gamestart == true:
-			if nearest_tile_pos == stored_pos:
-				if tile_dict.has(nearest_tile_pos):
-					if tile_dict[nearest_tile_pos]['clicked'] == false:
-						var click_neighbors = create_neighbors(nearest_tile_pos,x_length,y_length,'CARDINAL')
-						for i in click_neighbors:
-							if tile_dict[i]['clicked'] == true:
-								var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position)
-								$scouts.scouts_move_to_tile(path,nearest_tile_pos,'mark',nearest_chunk_pos)
-								break
-					#if nearest_tile_pos not in used_mark:
+		if tile_dict.has(nearest_tile_pos):
+			mark(nearest_tile_pos, nearest_chunk_pos)
+		#if gamestart == true:
+			#if nearest_tile_pos == stored_pos:
+				#if tile_dict.has(nearest_tile_pos):
+					#if tile_dict[nearest_tile_pos]['clicked'] == false:
+						#var click_neighbors = create_neighbors(nearest_tile_pos,x_length,y_length,'CARDINAL')
+						#for i in click_neighbors:
+							#if tile_dict[i]['clicked'] == true:
+								#var path = path_finding.run_a_star(tile_dict,nearest_tile_pos,$scouts.global_position)
+								#$scouts.scouts_move_to_tile(path,nearest_tile_pos,'mark',nearest_chunk_pos)
+								#break
+					
 					
 				
 					
@@ -212,6 +218,7 @@ func _unhandled_input(_event: InputEvent) -> void:
 		add_child(castle)
 		castle.position = nearest_tile_pos #+ Vector2(x_length/2,y_length/2)
 		castle_pos = castle.position
+		$night_timer.start()
 	
 	if Input.is_action_just_pressed("e"):
 		var enemy_base = enemy_base_load.instantiate()
@@ -351,8 +358,7 @@ func change_texture(tile):
 	tile_dict[pos]['name'] = tile.name
 	if tile_pos['clicked'] == false:
 		if tile_pos['marked'] == true:
-			if pos not in used_mark:
-				tile.texture = texture_dict['mark']['mark1']
+			tile.texture = texture_dict['mark']['mark1']
 
 		else:
 
@@ -511,7 +517,8 @@ func find_clicked_on_border(border):
 #############################################################################
 
 func start_game(click_pos):
-
+	
+	
 	gamestart = true
 	
 	var safe_neighbors = create_neighbors(click_pos,x_length,y_length, 'ALL')
@@ -557,6 +564,12 @@ func clicked(pos):
 				var mine_radius = 0
 				if mine_radius > 0:
 					update_neighbors(pos,'mine')
+			
+			if tile['type'] != 'mine':
+				#var score_mulitplier = Globals.get_upgrade_data('click_multi') + 1
+				round_points += 1 * score_multiplier
+				#update_points()
+				
 
 		
 		
@@ -590,6 +603,11 @@ func clicked(pos):
 			randomize_mine_placement(nearest_chunk_pos)
 		if tile_dict[pos]['type'] == 'unknown':
 				tile_dict[pos]['type'] = 'safe'
+		
+		if tile_dict[pos]['type'] != 'mine':
+			#var score_multiplier = Globals.all_upgrade_data['click_multi']['current'] + 1
+			round_points += 1 * score_multiplier
+			#update_points()
 
 		if tile_dict[pos]['type'] == 'mine':
 			var mine_radius = 0
@@ -600,7 +618,6 @@ func clicked(pos):
 		
 		update_neighbors(pos,'safe')					
 	
-			
 #############################################################################	
 #############################################################################	
 #############################################################################
@@ -839,6 +856,47 @@ func initialize_inventory():
 		'scouts': 0
 	}
 	
-	
 
+func _on_night_timer_timeout() -> void:
+	$night_timer.stop()
+	
+	check_border()
+	
+func check_border():
+	var center = castle_pos
+	var x = check_radius * -1
+	
+	while x < check_radius + 1:
+		var y =  check_radius * -1
+		while y < check_radius + 1:
+		
+			if x == 0 and y == 0:
+				pass
+			else:
+				var pos = Vector2(x * x_length,y * y_length) + center
+				
+				if pos not in active_mines and pos not in checked_clicked:
+					if tile_dict[pos]['clicked'] == false:
+						if tile_dict[pos]['type'] == 'mine':
+							active_mines.append(pos)
+						else:
+							checked_clicked.append(pos)
+					else:
+						checked_clicked.append(pos)
+			y += 1
+		x += 1
+	
+	
+	spawn_enemy_base()
+
+func spawn_enemy_base():
+	for pos in active_mines:
+		var enemy_base = enemy_base_load.instantiate()
+		add_child(enemy_base)
+		enemy_base.global_position = pos
+		enemy_base.get_vars(tile_dict,castle_pos)
+		
 			
+				
+			
+	
